@@ -1,11 +1,12 @@
 {
   "extends": "@adonisjs/tsconfig/tsconfig.client.json",
   "compilerOptions": {
-    "baseUrl": ".",
     "module": "ESNext",
     "jsx": "react-jsx",
+    //
+    "baseUrl": ".",
     "paths": {
-      "~/*": ["./*"]
+      "@/*": ["./*"]
     }
   },
   "include": ["./**/*.ts", "./**/*.tsx"]
