@@ -1,6 +1,7 @@
 import ReactDOMServer from 'react-dom/server'
 import { createInertiaApp } from '@inertiajs/react'
 import { TooltipProvider } from '@/components/ui/tooltip'
+import { Toaster } from 'react-hot-toast'
 
 export default function render(page: any) {
   return createInertiaApp({
@@ -13,6 +14,7 @@ export default function render(page: any) {
     setup: ({ App, props }) => (
       <TooltipProvider>
         <App {...props} />
+        <Toaster />
       </TooltipProvider>
     ),
   })

@@ -12,6 +12,7 @@ const inertiaConfig = defineConfig({
    */
   sharedData: {
     // user: (ctx) => ctx.inertia.always(() => ctx.auth.user),
+    flash: (ctx) => ctx.inertia.always(() => ctx.session.flashMessages),
   },
 
   /**

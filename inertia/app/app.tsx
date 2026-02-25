@@ -6,6 +6,7 @@ import { hydrateRoot } from 'react-dom/client'
 import { createInertiaApp } from '@inertiajs/react'
 import { resolvePageComponent } from '@adonisjs/inertia/helpers'
 import { TooltipProvider } from '@/components/ui/tooltip'
+import { Toaster } from 'react-hot-toast'
 
 const appName = import.meta.env.VITE_APP_NAME
 
@@ -23,6 +24,7 @@ createInertiaApp({
       el,
       <TooltipProvider>
         <App {...props} />
+        <Toaster />
       </TooltipProvider>
     )
   },

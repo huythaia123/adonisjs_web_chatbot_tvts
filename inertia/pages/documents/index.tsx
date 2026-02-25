@@ -2,16 +2,23 @@ import { Button } from '@/components/ui/button'
 import { TDocument } from '@/index'
 import DashboardLayout from '@/layouts/dashboard-layout'
 import { router, usePage } from '@inertiajs/react'
+import { useEffect } from 'react'
+import toast from 'react-hot-toast'
 
-type PageProps = { documents: TDocument[] }
+type PageProps = { documents: TDocument[]; flash: { success?: string; error?: string } }
 
 export default function IndexDocuments() {
-  const { documents } = usePage<PageProps>().props
+  const { documents, flash } = usePage<PageProps>().props
 
+  useEffect(() => {
+    if (flash?.error) toast.error(flash.error)
+    if (flash?.success) toast.success(flash.success)
+  }, [flash])
   return (
     <div className="space-y-6 p-4">
-      <div>
+      <div className="space-x-4">
         <Button onClick={() => router.visit('/documents/create')}>Upload document</Button>
+        <Button onClick={() => router.post('/documents/embedding')}>Embedding</Button>
       </div>
 
       <div className="space-y-2">
@@ -23,7 +30,19 @@ export default function IndexDocuments() {
           <div key={doc.id} className="flex items-center justify-between rounded-lg border p-3">
             <div>
               <p className="font-medium">{doc.name}</p>
-              <p className="text-muted-foreground text-sm">{doc.path}</p>
+              <div className="space-x-4">
+                <span className="text-muted-foreground text-sm">{doc.path}</span>
+                {doc.meta?.chunks_count >= 0 && (
+                  <span className="text-muted-foreground text-sm">
+                    Chunk: {doc.meta?.chunks_count}
+                  </span>
+                )}
+                {doc.meta?.chunks_embedding_count >= 0 && (
+                  <span className="text-muted-foreground text-sm">
+                    Embeded: {doc.meta?.chunks_embedding_count} chunks
+                  </span>
+                )}
+              </div>
             </div>
 
             <div className="space-x-1">
@@ -32,16 +51,22 @@ export default function IndexDocuments() {
                 variant="outline"
                 onClick={() => window.open(`/storage/${doc.path}`, '_blank')}
               >
-                Xem
+                View
               </Button>
 
-              <Button size="sm" variant="outline">
-                Chunk
-              </Button>
+              {doc?.meta?.chunks_count <= 0 && (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => router.post(`/documents/${doc.id}/chunks`)}
+                >
+                  Chunk
+                </Button>
+              )}
 
-              <Button size="sm" variant="outline">
+              {/* <Button size="sm" variant="outline">
                 Embedding
-              </Button>
+              </Button> */}
 
               <Button
                 size="sm"

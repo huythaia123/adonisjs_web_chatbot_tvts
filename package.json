@@ -66,7 +66,10 @@
     "@adonisjs/shield": "^8.2.0",
     "@adonisjs/static": "^1.1.1",
     "@adonisjs/vite": "^4.0.0",
+    "@google/genai": "^1.42.0",
     "@inertiajs/react": "^2.3.15",
+    "@langchain/core": "^1.1.28",
+    "@langchain/textsplitters": "^1.0.1",
     "@tailwindcss/vite": "^4.2.1",
     "@vinejs/vine": "^3.0.1",
     "class-variance-authority": "^0.7.1",
@@ -78,6 +81,7 @@
     "radix-ui": "^1.4.3",
     "react": "^19.2.4",
     "react-dom": "^19.2.4",
+    "react-hot-toast": "^2.6.0",
     "reflect-metadata": "^0.2.2",
     "tailwind-merge": "^3.5.0",
     "tailwindcss": "^4.2.1"

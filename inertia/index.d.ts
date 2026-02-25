@@ -33,4 +33,5 @@ export interface TDocument {
   name: string
   path: string
   createdAt: string
+  meta?: Record<string, any>
 }
