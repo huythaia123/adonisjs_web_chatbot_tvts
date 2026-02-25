@@ -1,0 +1,16 @@
+services:
+  postgres:
+    image: pgvector/pgvector:pg17-trixie
+    container_name: db_chatbot
+    restart: unless-stopped
+
+    ports:
+      - '${DB_PORT}:5432'
+
+    environment:
+      POSTGRES_DB: ${DB_DATABASE}
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+
+    volumes:
+      - ${DOCKER_PG_VOLUMES}:/var/lib/postgresql/data
