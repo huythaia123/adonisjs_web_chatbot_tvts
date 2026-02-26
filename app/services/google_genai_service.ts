@@ -17,9 +17,12 @@ export default class GoogleGenaiService {
       config: { taskType: 'RETRIEVAL_DOCUMENT', outputDimensionality: 768 },
     })
 
-    return response.embeddings?.map(({ values }) => {
+    const embedContent = response.embeddings?.map(({ values }) => {
       if (values) return GoogleGenaiService.normalize(values)
+      return null
     })
+
+    return embedContent
   }
 }
 

@@ -38,51 +38,66 @@ export default class DocumentChunksController {
   }
 
   async embedding({ session, response }: HttpContext) {
-    return await db.transaction(async (trx) => {
-      // Lấy 100 chunk chưa embed và lock chúng
-      const chunks = await DocumentChunk.query({ client: trx })
-        .whereNull('chunk_embedding')
-        .orderBy('id', 'asc')
-        .forUpdate()
-        .skipLocked()
-        .limit(100)
+    // ===============================
+    // STEP 1: LOCK & GET CHUNKS
+    // ===============================
 
-      if (!chunks.length) {
-        session.flash('error', 'No chunks left to embed')
-        return response.redirect().back()
-      }
+    // const chunks = await db.transaction(async (trx) => {
+    //   const rows = await DocumentChunk.query({ client: trx })
+    //     .whereNull('chunk_embedding')
+    //     .orderBy('id', 'asc')
+    //     .forUpdate()
+    //     .skipLocked()
+    //     .limit(100)
+    //   return rows
+    // })
 
-      // Lấy nội dung text để gửi đi embed
-      const texts = chunks.map((chunk) => chunk.chunkContent)
+    const chunks = await DocumentChunk.query()
+      .whereNull('chunk_embedding')
+      .orderBy('id', 'asc')
+      .forUpdate()
+      .skipLocked()
+      .limit(100)
 
-      // Gọi service embed
-      const embedContent = await this.googleGenaiService.embedDocuments(texts)
-      // embedContent: (number[] | undefined)[] | undefined
-
-      if (!embedContent || embedContent.length !== chunks.length) {
-        throw new Error('Embedding service returned invalid result')
-      }
-
-      // NEED OPTIMIZATION =======================
-      // NEED OPTIMIZATION =======================
-      // NEED OPTIMIZATION =======================
-      // update chunk embedding
-      for (const [i, chunk] of chunks.entries()) {
-        const vector = embedContent[i]
-
-        if (!vector) continue // skip nếu API trả undefined
-
-        chunk.useTransaction(trx)
-        chunk.chunkEmbedding = vector
-        await chunk.save()
-      }
-      // làm sau
-      // NEED OPTIMIZATION =======================
-      // NEED OPTIMIZATION =======================
-      // NEED OPTIMIZATION =======================
-
-      session.flash('success', `Embedded ${chunks.length} chunks`)
+    if (!chunks.length) {
+      session.flash('error', 'No chunks left to embed')
       return response.redirect().back()
-    })
+    }
+
+    // ===============================
+    // STEP 2: CALL EMBEDDING API
+    // (NO TRANSACTION HERE)
+    // ===============================
+
+    const texts = chunks.map((c) => c.chunkContent)
+
+    const embeddings = await this.googleGenaiService.embedDocuments(texts)
+
+    if (!embeddings || embeddings.length !== chunks.length) {
+      throw new Error('Embedding service returned invalid result')
+    }
+
+    // ===============================
+    // STEP 3: BULK UPDATE (1 QUERY)
+    // ===============================
+
+    const updates = chunks.map((chunk, i) => ({ id: chunk.id, vector: embeddings[i] }))
+    const valuesSql = updates.map(() => '(?::int, ?::text)').join(', ')
+    const bindings = updates.flatMap((u) => [u.id, `[${u?.vector?.join(',')}]`])
+
+    await db.rawQuery(
+      `
+      UPDATE document_chunks AS dc
+      SET chunk_embedding = v.embedding::vector
+      FROM (
+        VALUES ${valuesSql}
+      ) AS v(id, embedding)
+      WHERE dc.id = v.id
+      `,
+      bindings
+    )
+
+    session.flash('success', `Embedded ${chunks.length} chunks`)
+    return response.redirect().back()
   }
 }
