@@ -7,8 +7,8 @@ export interface NavSubItem {
 
 interface NavItem {
   title: string
-  url: string
   icon: LucideIcon
+  url?: string
   isActive?: boolean
   items?: NavSubItem[]
 }

@@ -1,6 +1,6 @@
 import { GoogleGenAI } from '@google/genai'
 
-export default class GoogleGenaiService {
+export default class EmbeddingService {
   private ai = new GoogleGenAI({})
 
   // Normalize vì dùng vector 768 chiều
@@ -18,11 +18,26 @@ export default class GoogleGenaiService {
     })
 
     const embedContent = response.embeddings?.map(({ values }) => {
-      if (values) return GoogleGenaiService.normalize(values)
+      if (values) return EmbeddingService.normalize(values)
       return null
     })
 
     return embedContent
+  }
+
+  async embedQuery(text: string) {
+    const response = await this.ai.models.embedContent({
+      model: 'gemini-embedding-001',
+      contents: [text],
+      config: { taskType: 'RETRIEVAL_QUERY', outputDimensionality: 768 },
+    })
+
+    const values = response.embeddings?.[0]?.values
+    if (!values) {
+      throw new Error('Failed to generate embeddings for query')
+    }
+
+    return EmbeddingService.normalize(values)
   }
 }
 

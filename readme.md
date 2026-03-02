@@ -1,3 +1,10 @@
+### Chạy project
+
+```bash
+npm i
+npm run dev
+```
+
 ### Sử dụng pgvector để lưu docs
 
 chạy docker

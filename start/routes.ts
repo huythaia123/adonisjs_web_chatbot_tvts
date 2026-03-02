@@ -15,4 +15,9 @@ router.get('/', ({ response }: HttpContext) => response.redirect().toRoute('docu
 router.post('documents/embedding', '#controllers/document_chunks_controller.embedding')
 router.get('documents/:id/download', '#controllers/documents_controller.download')
 router.post('documents/:id/chunks', '#controllers/document_chunks_controller.chunks')
-router.resource('documents', '#controllers/documents_controller')
+router
+  .resource('documents', '#controllers/documents_controller')
+  .only(['index', 'create', 'store', 'destroy'])
+
+router.get('chats', '#controllers/chats_controller.chatPage').as('chat.page')
+router.post('chats', '#controllers/chats_controller.chat').as('chat')

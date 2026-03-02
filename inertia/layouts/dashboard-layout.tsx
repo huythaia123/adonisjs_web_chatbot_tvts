@@ -11,7 +11,7 @@ type Props = PropsWithChildren<{ title?: string; breadcrumbs: BreadcrumbStep[] }
 export default function DashboardLayout({ children, title, breadcrumbs }: Props) {
   return (
     <>
-      <Head title={title ? `${title} | TruyenChu` : 'TruyenChu'} />
+      <Head title={title ? `${title} | Chatbot` : 'Chatbot'} />
       <SidebarProvider>
         <AppSidebar />
         <SidebarInset>
@@ -23,7 +23,7 @@ export default function DashboardLayout({ children, title, breadcrumbs }: Props)
             </div>
           </header>
 
-          {children}
+          <main>{children}</main>
         </SidebarInset>
       </SidebarProvider>
     </>

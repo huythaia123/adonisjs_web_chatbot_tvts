@@ -5,10 +5,10 @@ import app from '@adonisjs/core/services/app'
 import { RecursiveCharacterTextSplitter } from '@langchain/textsplitters'
 import { readFileSync } from 'node:fs'
 import db from '@adonisjs/lucid/services/db'
-import GoogleGenaiService from '#services/google_genai_service'
+import EmbeddingService from '#services/embedding_service'
 
 export default class DocumentChunksController {
-  private googleGenaiService = new GoogleGenaiService()
+  private EmbeddingService = new EmbeddingService()
 
   async chunks({ params, session, response }: HttpContext) {
     const document = await Document.findOrFail(params.id)
@@ -71,7 +71,7 @@ export default class DocumentChunksController {
 
     const texts = chunks.map((c) => c.chunkContent)
 
-    const embeddings = await this.googleGenaiService.embedDocuments(texts)
+    const embeddings = await this.EmbeddingService.embedDocuments(texts)
 
     if (!embeddings || embeddings.length !== chunks.length) {
       throw new Error('Embedding service returned invalid result')

@@ -1,20 +1,13 @@
-'use client'
-
-import * as React from 'react'
 import {
   Map,
   Frame,
+  BotIcon,
   Command,
   PieChart,
   BookTextIcon,
   AudioWaveform,
   GalleryVerticalEnd,
 } from 'lucide-react'
-
-import { NavMain } from '@/components/nav-main'
-import { NavProjects } from '@/components/nav-projects'
-import { NavUser } from '@/components/nav-user'
-import { TeamSwitcher } from '@/components/team-switcher'
 import {
   Sidebar,
   SidebarContent,
@@ -22,6 +15,10 @@ import {
   SidebarHeader,
   SidebarRail,
 } from '@/components/ui/sidebar'
+import { NavMain } from '@/components/nav-main'
+import { NavUser } from '@/components/nav-user'
+import { NavProjects } from '@/components/nav-projects'
+import { TeamSwitcher } from '@/components/team-switcher'
 
 // This is sample data.
 const data = {
@@ -69,12 +66,21 @@ const data = {
 const navMain = [
   {
     title: 'Documents',
-    url: '#',
     icon: BookTextIcon,
     items: [
       {
         title: 'IndexDocuments',
         url: '/documents',
+      },
+    ],
+  },
+  {
+    title: 'Chatbot',
+    icon: BotIcon,
+    items: [
+      {
+        title: 'Chat',
+        url: '/chats',
       },
     ],
   },
